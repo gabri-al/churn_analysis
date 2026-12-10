@@ -1,0 +1,52 @@
+"""
+DEMO ONLY - Intentionally vulnerable code for Fluid Attacks IDE extension demo.
+Do NOT use in production.
+"""
+import hashlib
+import os
+import pickle
+import sqlite3
+import subprocess
+
+import yaml
+
+# 1. Hardcoded credentials
+DB_USER = "admin"
+DB_PASSWORD = "SuperSecret123!"
+API_KEY = "sk_demo_1234567890abcdefghijklmnop"
+
+
+# 2. SQL injection: user input concatenated into the query
+def get_customer(customer_id):
+    conn = sqlite3.connect("churn.db")
+    cursor = conn.cursor()
+    query = "SELECT * FROM customers WHERE id = '" + customer_id + "'"
+    cursor.execute(query)
+    return cursor.fetchall()
+
+
+# 3. Command injection: user input passed to the shell
+def export_report(filename):
+    subprocess.call("cp churn_report.csv " + filename, shell=True)
+    os.system("echo Exported " + filename)
+
+
+# 4. Insecure deserialization: untrusted data loaded with pickle
+def load_model(model_bytes):
+    return pickle.loads(model_bytes)
+
+
+# 5. Unsafe YAML loading
+def load_config(path):
+    with open(path) as f:
+        return yaml.load(f, Loader=yaml.Loader)
+
+
+# 6. Weak hashing algorithm for passwords
+def hash_password(password):
+    return hashlib.md5(password.encode()).hexdigest()
+
+
+# 7. Use of eval on user input
+def calculate_metric(expression):
+    return eval(expression)
